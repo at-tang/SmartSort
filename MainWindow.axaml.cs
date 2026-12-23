@@ -1,18 +1,22 @@
 using System;
 using Avalonia.Controls;
 using System.Collections.Generic;
+using SmartSort.DataStorage;
 
 namespace SmartSort;
 
 public partial class MainWindow : Window
 {
-    private DirectoryMonitor.DirectoryMonitor _monitor = new();
+    private DirectoryMonitor.DirectoryMonitor _monitor;
+
     public MainWindow()
     {
         InitializeComponent();
         List<string> directories = new List<string>();
         directories.Add("/Users/aidantang/Downloads/test");
-        _monitor.Start(directories);
+        _monitor = new DirectoryMonitor.DirectoryMonitor(directories);
+
+
     }
 
     protected override void OnClosed(EventArgs e)
