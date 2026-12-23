@@ -17,16 +17,17 @@ public class DirectoryMonitor
     private DataStorageManager _dataStorageManager;
     private FileSortManager _fileSortManager;
 
-    public DirectoryMonitor(List<string> directories)
+    public DirectoryMonitor()
     {
         _dataStorageManager = new DataStorageManager();
         _watchers = new List<FileSystemWatcher>();
         _fileSortManager = new FileSortManager();
-        Start(directories);
+        Start();
     }
 
-    public void Start(List<string> directories)
+    public void Start()
     {
+        List<string> directories = _dataStorageManager.CurrentData.WatchedDirectories;
         // Set up all directories to watch
         foreach (var dir in directories)
         {
@@ -41,6 +42,7 @@ public class DirectoryMonitor
             {
                 _fileSortManager.Enqueue(e.FullPath);
             };
+            _dataStorageManager.Save();
         }
         
         // Complete 

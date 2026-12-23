@@ -14,7 +14,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         List<string> directories = new List<string>();
         directories.Add("/Users/aidantang/Downloads/test");
-        _monitor = new DirectoryMonitor.DirectoryMonitor(directories);
+        _monitor = new DirectoryMonitor.DirectoryMonitor();
 
 
     }

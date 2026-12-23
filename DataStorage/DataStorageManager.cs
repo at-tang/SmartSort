@@ -12,17 +12,19 @@ public class DataStorageManager
      * of the application.
      */
     
-    private string FilePath { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SmartSort");
+    private static string DirectoryPath { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SmartSort");
+    private static string FilePath { get; } = Path.Combine(DirectoryPath, "appdata.json");
 
-    private AppData appData { get; set; } = new AppData();
+    public AppData CurrentData { get; private set; } = new AppData();
 
     public void Save()
     {
         /*
          * Saves all data locally by converting to JSON
          */
-        Directory.CreateDirectory(FilePath);
-        string json = JsonSerializer.Serialize(appData);
+        Directory.CreateDirectory(DirectoryPath);
+
+        string json = JsonSerializer.Serialize(CurrentData);
         File.WriteAllText(FilePath, json);
     }
 
@@ -31,8 +33,8 @@ public class DataStorageManager
         if (File.Exists(FilePath))
         {
             string json = File.ReadAllText(FilePath);
-            appData = JsonSerializer.Deserialize<AppData>(json) ??  new AppData();
-            Save();
+            CurrentData = JsonSerializer.Deserialize<AppData>(json) ??  new AppData();
+         
         }
     }
     
@@ -40,5 +42,7 @@ public class DataStorageManager
     {
         Load();
     }
+    
+    
 
 }
