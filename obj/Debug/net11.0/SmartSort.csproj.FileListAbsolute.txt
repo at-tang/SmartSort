@@ -88,3 +88,4 @@
 /Users/aidantang/DeveloperProjects/SmartSort/obj/Debug/net11.0/SmartSort.pdb
 /Users/aidantang/DeveloperProjects/SmartSort/obj/Debug/net11.0/SmartSort.genruntimeconfig.cache
 /Users/aidantang/DeveloperProjects/SmartSort/obj/Debug/net11.0/ref/SmartSort.dll
+/Users/aidantang/DeveloperProjects/SmartSort/obj/Debug/net11.0/SmartSort.sourcelink.json
