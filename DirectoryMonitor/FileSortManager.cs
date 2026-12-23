@@ -1,4 +1,5 @@
 using System;
+using SmartSort.Classes;
 using SmartSort.DataStorage;
 
 namespace SmartSort.DirectoryMonitor;
@@ -7,22 +8,23 @@ using System.IO;
 
 public class FileSortManager
 {
-    private Queue<string> _queue = new Queue<string>();
+    private Queue<TransferRequest> _queue = new Queue<TransferRequest>();
     private bool _active = false;
     private static DataStorageManager _dataStorageManager = new DataStorageManager();
     
     
 
-    public void Enqueue(string dir)
+    public void Enqueue(string dir, int numRetries = 0)
     {
-        _queue.Enqueue(dir);
+        TransferRequest request = new TransferRequest(dir, numRetries);
+        _queue.Enqueue(request);
         Sort();
         Console.WriteLine(dir + " enqueued!");
     }
 
-    public string Dequeue()
+    public TransferRequest Dequeue()
     {
-        if (_queue.Count == 0) return "";
+        if (_queue.Count == 0) return new TransferRequest("");
         return _queue.Dequeue();
     }
 
@@ -32,16 +34,16 @@ public class FileSortManager
         _active = true;
         while (_queue.Count > 0)
         {
-            string nextItem = Dequeue();
-            if (nextItem == "") return;
+            TransferRequest nextItem = Dequeue();
+            if (nextItem.origin == "") return;
             
-            string nextItemName = Path.GetFileName(nextItem);
+            string nextItemName = Path.GetFileName(nextItem.origin);
             
             // Will likely create a separate function for optimal error handling later
 
             try
             {
-                File.Move(nextItem, _dataStorageManager.CurrentData.Destination + "/" + nextItemName, true);
+                File.Move(nextItem.origin, _dataStorageManager.Load().Destination + "/" + nextItemName, true);
             }
             catch (IOException e)
             {

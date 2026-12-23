@@ -28,7 +28,7 @@ public class DataStorageManager
         File.WriteAllText(FilePath, json);
     }
 
-    public void Load()
+    public AppData Load()
     {
         if (File.Exists(FilePath))
         {
@@ -36,11 +36,23 @@ public class DataStorageManager
             CurrentData = JsonSerializer.Deserialize<AppData>(json) ??  new AppData();
          
         }
+        return CurrentData;
     }
     
     public DataStorageManager()
     {
         Load();
+    }
+
+    public void ChangeDestination(string newDestination)
+    {
+        /*
+         * A method to change the root folder destination where files
+         * and other directories will be moved
+         */
+        AppData appData = Load();
+        appData.Destination = newDestination;
+        Save();
     }
     
     
