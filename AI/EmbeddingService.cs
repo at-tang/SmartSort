@@ -26,9 +26,12 @@ public class EmbeddingService
 
         using var options = new SessionOptions()
         {
-            IntraOpNumThreads = 2,
+            IntraOpNumThreads = 1,
             InterOpNumThreads = 1,
-            ExecutionMode = ExecutionMode.ORT_SEQUENTIAL
+            ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
+            EnableCpuMemArena = false,
+            EnableMemoryPattern = false,
+            GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_BASIC
         };
         options.AddSessionConfigEntry("session.intra_op.allow_spinning", "0");
         

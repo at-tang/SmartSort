@@ -66,6 +66,10 @@
               "target": "Package",
               "version": "[2.2.3, )"
             },
+            "Microsoft.Data.Sqlite": {
+              "target": "Package",
+              "version": "[11.0.1, )"
+            },
             "Microsoft.ML.OnnxRuntime": {
               "target": "Package",
               "version": "[1.32.0, )"

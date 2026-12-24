@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
 <Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ImportGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <Import Project="$(NuGetPackageRoot)sqlite/3.53.4/buildTransitive/net9.0/SQLite.targets" Condition="Exists('$(NuGetPackageRoot)sqlite/3.53.4/buildTransitive/net9.0/SQLite.targets')" />
     <Import Project="$(NuGetPackageRoot)skiasharp.nativeassets.webassembly/3.119.4/buildTransitive/netstandard1.0/SkiaSharp.NativeAssets.WebAssembly.targets" Condition="Exists('$(NuGetPackageRoot)skiasharp.nativeassets.webassembly/3.119.4/buildTransitive/netstandard1.0/SkiaSharp.NativeAssets.WebAssembly.targets')" />
     <Import Project="$(NuGetPackageRoot)microsoft.ml.onnxruntime.managed/1.32.0/build/netstandard2.0/Microsoft.ML.OnnxRuntime.Managed.targets" Condition="Exists('$(NuGetPackageRoot)microsoft.ml.onnxruntime.managed/1.32.0/build/netstandard2.0/Microsoft.ML.OnnxRuntime.Managed.targets')" />
     <Import Project="$(NuGetPackageRoot)microsoft.ml.onnxruntime/1.32.0/build/netstandard2.1/Microsoft.ML.OnnxRuntime.targets" Condition="Exists('$(NuGetPackageRoot)microsoft.ml.onnxruntime/1.32.0/build/netstandard2.1/Microsoft.ML.OnnxRuntime.targets')" />

@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 using SmartSort.AI;
 using SmartSort.DataStorage;
 
@@ -9,8 +11,8 @@ namespace SmartSort.DirectoryMonitor.Functions;
 
 public class FileMoveService
 {
-    public EmbeddingService EmbeddingService =  new EmbeddingService();
     public DataStorageService DataStorageService = new DataStorageService();
+    
 
     public string DetermineBestLocation(string origin)
     {
@@ -25,8 +27,9 @@ public class FileMoveService
 
         string optimalPath = DataStorageService.Load().Destination + "/" + "MISCELLANEOUS";
         var highestScore = 0.00;
+        EmbeddingService embeddingService = new EmbeddingService();
         
-        var originVector = EmbeddingService.Embed(Path.GetFileName(origin));
+        var originVector = embeddingService.Embed(CleanText(Path.GetFileName(origin)));
         
         // Get all relevant directories :=======================================
         
@@ -49,10 +52,10 @@ public class FileMoveService
             
             // Compare
             
-            var dirVector = EmbeddingService.Embed(embedText);
+            var dirVector = embeddingService.Embed(embedText);
             float similarity = EmbeddingService.CosineSimilarity(dirVector, originVector);
             
-            Console.WriteLine($"Similarity between:\n{Path.GetFileName(origin)}\n{embedText}\nSimilarity Score: {similarity}\n=======\n");
+            Console.WriteLine($"Similarity between:\n{CleanText(Path.GetFileName(origin))}\n{embedText}\nSimilarity Score: {similarity}\n=======\n");
 
             if (similarity > highestScore && similarity > BASE_LIMIT)
             {
@@ -62,7 +65,49 @@ public class FileMoveService
 
         }
 
+        embeddingService.Dispose();
         return optimalPath;
+    }
+    
+    public static string CleanText(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return string.Empty;
+
+        var sb = new StringBuilder(text.Length + 8);
+        bool prevWasSpace = true;
+
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+
+            if (c == '-' || c == '_')
+            {
+                if (!prevWasSpace)
+                {
+                    sb.Append(' ');
+                    prevWasSpace = true;
+                }
+                continue;
+            }
+
+            if (i > 0 && char.IsUpper(c))
+            {
+                char prev = text[i - 1];
+                bool nextIsLower = i + 1 < text.Length && char.IsLower(text[i + 1]);
+
+                // Split camelCase/digit->upper ("camelCase", "v2Spec") or acronym->word ("RISCVOrg" -> "RISCV Org")
+                if ((!char.IsWhiteSpace(prev) && prev != '-' && prev != '_' && (!char.IsUpper(prev) || nextIsLower)) && !prevWasSpace)
+                {
+                    sb.Append(' ');
+                }
+            }
+
+            sb.Append(c);
+            prevWasSpace = char.IsWhiteSpace(c);
+        }
+
+        return sb.ToString().Trim();
     }
     
     
