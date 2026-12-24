@@ -35,6 +35,8 @@
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.1/ref/net11.0/Microsoft.Extensions.Options.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.1/ref/net11.0/Microsoft.Extensions.Primitives.dll
 /Users/aidantang/.nuget/packages/microsoft.io.recyclablememorystream/3.0.1/lib/net6.0/Microsoft.IO.RecyclableMemoryStream.dll
+/Users/aidantang/.nuget/packages/microsoft.ml.onnxruntime.managed/1.32.0/lib/net8.0/Microsoft.ML.OnnxRuntime.dll
+/Users/aidantang/.nuget/packages/microsoft.ml.tokenizers/3.0.0/lib/net8.0/Microsoft.ML.Tokenizers.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.1/ref/net11.0/Microsoft.VisualBasic.Core.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.1/ref/net11.0/Microsoft.VisualBasic.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.1/ref/net11.0/Microsoft.Win32.Primitives.dll
@@ -123,6 +125,7 @@
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.1/ref/net11.0/System.Net.WebSockets.Client.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.1/ref/net11.0/System.Net.WebSockets.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.1/ref/net11.0/System.Numerics.dll
+/Users/aidantang/.nuget/packages/system.numerics.tensors/9.0.0/lib/net9.0/System.Numerics.Tensors.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.1/ref/net11.0/System.Numerics.Vectors.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.1/ref/net11.0/System.ObjectModel.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/11.0.1/ref/net11.0/System.Reflection.DispatchProxy.dll
