@@ -53,35 +53,17 @@ public class LocateDestinationService
             List<Dir> dirEmbeds = store.FindDirectory(dir);
             float[] dirVector;
             string embedText = $"{Path.GetFileName(dir)} ";
+            
             if (dirEmbeds.Count == 0)
             {
-                /*
-                 * If no vector exists, then create one
-                 */
-                
-                string[] sampleFiles =  Directory.GetFiles(dir);
-                string[] sampleDirs = Directory.GetDirectories(dir);
-
-                if (sampleFiles.Length > 0)
-                {
-                    embedText += $"{Path.GetFileName(sampleFiles[0])} ";
-                }
-                dirVector = embeddingService.Embed(embedText);
-
-                Dir newDir = new Dir();
-                newDir.path = dir;
-                newDir.vector = dirVector;
-                newDir.description = "";
-                store.CreateDirectory(newDir);
-
-
-                
-
+                dirVector = CreateNewDirectoryEmbedding(
+                        dir, 
+                        embeddingService, 
+                        store)
+                    .vector;
             }
-            else
-            {
-                dirVector = dirEmbeds[0].vector;
-            }
+            else dirVector = dirEmbeds[0].vector;
+            
             
             float similarity = EmbeddingService.CosineSimilarity(dirVector, originVector);
             
@@ -100,6 +82,41 @@ public class LocateDestinationService
         
         return optimalPath;
     }
+
+    public Dir CreateNewDirectoryEmbedding(string path, EmbeddingService es, SqliteService sql)
+    {
+        /*
+         * Create a new Directory object within the database
+         * for an absolute path argument
+         */
+
+        String embedText = $"{Path.GetFileName(path)} ";
+        string[] sampleFiles =  Directory.GetFiles(path);
+        string[] sampleDirs = Directory.GetDirectories(path);
+
+        // Add 
+        if (sampleFiles.Length > 0)
+        {
+            for (int i = 0; i < Math.Min(sampleFiles.Length, 3); i++)
+            {
+                embedText += $"{Path.GetFileName(sampleFiles[0])} ";
+                
+            }
+            
+        }
+        
+        float[] dirVector = es.Embed(embedText);
+
+        Dir newDir = new Dir();
+        newDir.path = path;
+        newDir.vector = dirVector;
+        newDir.description = "";
+        sql.CreateDirectory(newDir);
+
+        return newDir;
+    }
+    
+    // Helpers :===================================================================
     
     public static string CleanText(string text)
     {

@@ -1,0 +1,10 @@
+<h2>History of the Project
+
+December 23
+- Implemented file monitoring system
+- Created basic file move algorithm
+- Integrated an AI embeddings model to discern the optimal placement for each sorted file
+
+December 24
+- Integrated SQLite for large-scale persistent data
+- Added functions to save embeddings for each folder so they do not have to be recalculated for every file

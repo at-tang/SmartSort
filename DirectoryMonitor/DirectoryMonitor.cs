@@ -15,13 +15,13 @@ public class DirectoryMonitor
     
     private List<FileSystemWatcher> _watchers;
     private DataStorageService _dataStorageService;
-    private FileSortService _fileSortService;
+    private FileSortQueue _fileSortQueue;
 
     public DirectoryMonitor()
     {
         _dataStorageService = new DataStorageService();
         _watchers = new List<FileSystemWatcher>();
-        _fileSortService = new FileSortService();
+        _fileSortQueue = new FileSortQueue();
         Start();
     }
 
@@ -40,7 +40,7 @@ public class DirectoryMonitor
 
             _watchers[i].Created += (s, e) =>
             {
-                _fileSortService.Enqueue(e.FullPath);
+                _fileSortQueue.Enqueue(e.FullPath);
             };
             _dataStorageService.Save();
         }
