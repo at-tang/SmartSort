@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SmartSort")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+012dee254b6cac29374080b0847241f53abd9c82")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cfb370fe95f2b24fd4c10522b3468532c54f5196")]
 [assembly: System.Reflection.AssemblyProductAttribute("SmartSort")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SmartSort")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

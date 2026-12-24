@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace SmartSort.DataStorage;
 
-public class DataStorageManager
+public class DataStorageService
 {
     /*
      * A class for managing locally stored data that persists between launches
@@ -39,7 +39,7 @@ public class DataStorageManager
         return CurrentData;
     }
     
-    public DataStorageManager()
+    public DataStorageService()
     {
         Load();
     }

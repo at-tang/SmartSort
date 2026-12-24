@@ -14,20 +14,20 @@ public class DirectoryMonitor
      */
     
     private List<FileSystemWatcher> _watchers;
-    private DataStorageManager _dataStorageManager;
-    private FileSortManager _fileSortManager;
+    private DataStorageService _dataStorageService;
+    private FileSortService _fileSortService;
 
     public DirectoryMonitor()
     {
-        _dataStorageManager = new DataStorageManager();
+        _dataStorageService = new DataStorageService();
         _watchers = new List<FileSystemWatcher>();
-        _fileSortManager = new FileSortManager();
+        _fileSortService = new FileSortService();
         Start();
     }
 
     public void Start()
     {
-        List<string> directories = _dataStorageManager.CurrentData.WatchedDirectories;
+        List<string> directories = _dataStorageService.CurrentData.WatchedDirectories;
         // Set up all directories to watch
         foreach (var dir in directories)
         {
@@ -40,9 +40,9 @@ public class DirectoryMonitor
 
             _watchers[i].Created += (s, e) =>
             {
-                _fileSortManager.Enqueue(e.FullPath);
+                _fileSortService.Enqueue(e.FullPath);
             };
-            _dataStorageManager.Save();
+            _dataStorageService.Save();
         }
         
         // Complete 

@@ -1,16 +1,41 @@
 using System;
+using System.Linq;
+using SmartSort.AI;
 using SmartSort.Classes;
 using SmartSort.DataStorage;
+using SmartSort.DirectoryMonitor.Functions;
 
 namespace SmartSort.DirectoryMonitor;
 using System.Collections.Generic;
 using System.IO;
 
-public class FileSortManager
+public class FileSortService
 {
     private Queue<TransferRequest> _queue = new Queue<TransferRequest>();
     private bool _active = false;
-    private static DataStorageManager _dataStorageManager = new DataStorageManager();
+    private static DataStorageService _dataStorageService = new DataStorageService();
+    private static FileMoveService _fileMoveService = new FileMoveService();
+
+    public readonly EmbeddingService EmbeddingService = new();
+
+    public bool IsDirectory(string path)
+    
+    {
+        if (Path.Exists(path))
+        {
+            FileAttributes attributes = File.GetAttributes(path);
+
+            if (attributes.HasFlag(FileAttributes.Directory))
+            {
+                return true;
+            }
+            
+        }
+
+        return false;
+    }
+
+
     
     
 
@@ -40,10 +65,20 @@ public class FileSortManager
             string nextItemName = Path.GetFileName(nextItem.origin);
             
             // Will likely create a separate function for optimal error handling later
+            string optimalPath = _fileMoveService.DetermineBestLocation(nextItem.origin);
+
 
             try
             {
-                File.Move(nextItem.origin, _dataStorageManager.Load().Destination + "/" + nextItemName, true);
+                if (IsDirectory(nextItem.origin))
+                {
+                    Directory.Move(nextItem.origin, optimalPath + "/" + nextItemName);
+                    
+                }
+                else
+                {
+                    File.Move(nextItem.origin, optimalPath + "/" + nextItemName, true);
+                }
             }
             catch (IOException e)
             {
