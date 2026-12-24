@@ -12,8 +12,12 @@ using SmartSort.Persistence;
 namespace SmartSort.DirectoryMonitor.Functions;
 
 
-public class FileMoveService
+public class LocateDestinationService
 {
+    /*
+     * A class for determining the ideal directory location
+     * for a file/directory to be transferred to
+     */
     public DataStorageService DataStorageService = new DataStorageService();
     
 
@@ -46,17 +50,15 @@ public class FileMoveService
         {
             // Compare
             
-            List<Dir> dirEmbeds = store.FindDirectory(Path.GetFileName(dir));
+            List<Dir> dirEmbeds = store.FindDirectory(dir);
             float[] dirVector;
             string embedText = $"{Path.GetFileName(dir)} ";
-            
             if (dirEmbeds.Count == 0)
             {
                 /*
                  * If no vector exists, then create one
                  */
                 
-            
                 string[] sampleFiles =  Directory.GetFiles(dir);
                 string[] sampleDirs = Directory.GetDirectories(dir);
 
@@ -72,8 +74,7 @@ public class FileMoveService
                 newDir.description = "";
                 store.CreateDirectory(newDir);
 
-                List<Dir> dirDB = store.FindDirectory(newDir.path);
-                Console.WriteLine($"Created DB entry for: {dirDB[0].path}");
+
                 
 
             }

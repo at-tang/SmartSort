@@ -14,7 +14,7 @@ public class FileSortService
     private Queue<TransferRequest> _queue = new Queue<TransferRequest>();
     private bool _active = false;
     private static DataStorageService _dataStorageService = new DataStorageService();
-    private static FileMoveService _fileMoveService = new FileMoveService();
+    private static LocateDestinationService _locateDestinationService = new LocateDestinationService();
 
     public readonly EmbeddingService EmbeddingService = new();
 
@@ -61,40 +61,47 @@ public class FileSortService
         {
             TransferRequest nextItem = Dequeue();
             if (nextItem.origin == "") return;
-            
             string nextItemName = Path.GetFileName(nextItem.origin);
             
-            // Will likely create a separate function for optimal error handling later
-            string optimalPath = _fileMoveService.DetermineBestLocation(nextItem.origin);
-
-
-            try
-            {
-                if (IsDirectory(nextItem.origin))
-                {
-                    Directory.Move(nextItem.origin, optimalPath + "/" + nextItemName);
-                    
-                }
-                else
-                {
-                    File.Move(nextItem.origin, optimalPath + "/" + nextItemName, true);
-                }
-            }
-            catch (IOException e)
-            {
-                Console.WriteLine(e.Message);
-  
-            }
-            catch
-            {
-                Console.WriteLine(nextItemName + " could not be moved!");
-            }
-  
+            string optimalPath = _locateDestinationService.DetermineBestLocation(nextItem.origin);
             
+            MoveFile(nextItem.origin, optimalPath + "/" +  nextItemName);
             
         }
 
         _active = false;
+    }
+
+    public void MoveFile(string originPath, string destinationPath)
+    /*
+     * Moves a file or directory from originPath to destinationPath
+     *
+     * originPath: The absolute path to the target
+     * destinationPath: The absolute path to the destination, INCLUDING the target's new name, if any
+     */
+    {
+        try
+        {
+            if (IsDirectory(originPath))
+            {
+                Directory.Move(originPath, destinationPath);
+                    
+            }
+            else
+            {
+                File.Move(originPath, destinationPath, true);
+            }
+        }
+        catch (IOException e)
+        {
+            Console.WriteLine(e.Message);
+  
+        }
+        catch
+        {
+            Console.WriteLine(Path.GetFileName(originPath) + " could not be moved!");
+        }
+        
     }
     
     

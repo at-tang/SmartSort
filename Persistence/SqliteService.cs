@@ -90,12 +90,21 @@ public class SqliteService
         
         // SQLite command
 
-        cmd.CommandText = "INSERT INTO Directories (path, description, vector) VALUES ($path, $description, $vector)";
-        cmd.Parameters.AddWithValue("$path", dir.path);
-        cmd.Parameters.AddWithValue("$description", dir.description);
-        cmd.Parameters.AddWithValue("$vector", newVector);
-        cmd.ExecuteNonQuery();
-
+        try
+        {
+            cmd.CommandText =
+                "INSERT INTO Directories (path, description, vector) " +
+                "VALUES ($path, $description, $vector)";
+            cmd.Parameters.AddWithValue("$path", dir.path);
+            cmd.Parameters.AddWithValue("$description", dir.description);
+            cmd.Parameters.AddWithValue("$vector", newVector);
+            cmd.ExecuteNonQuery();
+        }
+        catch (SqliteException e)
+        {
+            Console.WriteLine(e.Message);
+            Console.WriteLine("Could not create directory");
+        }
     }
 
     public List<Dir> FindDirectory(string path)
@@ -103,22 +112,41 @@ public class SqliteService
      * Find all relevant directories based on a given path string
      */
     {
+
+        Console.WriteLine(path);
         using var cmd = _connection.CreateCommand();
         
-        cmd.CommandText = "SELECT id, path, description, vector FROM Directories WHERE path=@path";
-        cmd.Parameters.AddWithValue("@path", path);
+        cmd.CommandText = "SELECT id, path, description, vector FROM Directories WHERE path=$path";
+        cmd.Parameters.AddWithValue("$path", path);
+        
         var result = new List<Dir>();
         using var reader = cmd.ExecuteReader();
 
         while (reader.Read())
         {
-            var blob = (byte[])(reader[3]); // For vector
+            float[] vector = Array.Empty<float>();
             
-            Dir curr = new Dir();
-            curr.id = reader.GetInt32(0);
-            curr.path = reader.GetString(1);
-            curr.description = reader.GetString(2);
-            curr.vector = MemoryMarshal.Cast<byte, float>(blob).ToArray();
+            // Check if vector is valid
+            if (!reader.IsDBNull(3))
+            {
+                var blob = (byte[])reader[3];
+                if (blob.Length % sizeof(float) != 0)
+                    throw new InvalidDataException($"Invalid vector BLOB length: {blob.Length}");
+
+                vector = MemoryMarshal.Cast<byte, float>(blob).ToArray();
+            }
+
+            // Construct 
+            var curr = new Dir
+            {
+                id = (int)reader.GetInt64(0),
+                path = reader.GetString(1),
+                description = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
+                vector = vector
+            };
+            
+            Console.WriteLine(curr.id + " added!");
+
             result.Add(curr);
         }
         return result;
