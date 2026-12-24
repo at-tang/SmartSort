@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using SmartSort.AI;
 using SmartSort.DataStorage;
+using SmartSort.Persistence;
 
 namespace SmartSort.DirectoryMonitor.Functions;
 
@@ -28,6 +31,7 @@ public class FileMoveService
         string optimalPath = DataStorageService.Load().Destination + "/" + "MISCELLANEOUS";
         var highestScore = 0.00;
         EmbeddingService embeddingService = new EmbeddingService();
+        SqliteService store = new SqliteService();
         
         var originVector = embeddingService.Embed(CleanText(Path.GetFileName(origin)));
         
@@ -40,19 +44,44 @@ public class FileMoveService
         
         foreach (string dir in dirs)
         {
-            string embedText = $"{Path.GetFileName(dir)} ";
-            
-            string[] sampleFiles =  Directory.GetFiles(dir);
-            string[] sampleDirs = Directory.GetDirectories(dir);
-
-            if (sampleFiles.Length > 0)
-            {
-                embedText += $"{Path.GetFileName(sampleFiles[0])} ";
-            }
-            
             // Compare
             
-            var dirVector = embeddingService.Embed(embedText);
+            List<Dir> dirEmbeds = store.FindDirectory(Path.GetFileName(dir));
+            float[] dirVector;
+            string embedText = $"{Path.GetFileName(dir)} ";
+            
+            if (dirEmbeds.Count == 0)
+            {
+                /*
+                 * If no vector exists, then create one
+                 */
+                
+            
+                string[] sampleFiles =  Directory.GetFiles(dir);
+                string[] sampleDirs = Directory.GetDirectories(dir);
+
+                if (sampleFiles.Length > 0)
+                {
+                    embedText += $"{Path.GetFileName(sampleFiles[0])} ";
+                }
+                dirVector = embeddingService.Embed(embedText);
+
+                Dir newDir = new Dir();
+                newDir.path = dir;
+                newDir.vector = dirVector;
+                newDir.description = "";
+                store.CreateDirectory(newDir);
+
+                List<Dir> dirDB = store.FindDirectory(newDir.path);
+                Console.WriteLine($"Created DB entry for: {dirDB[0].path}");
+                
+
+            }
+            else
+            {
+                dirVector = dirEmbeds[0].vector;
+            }
+            
             float similarity = EmbeddingService.CosineSimilarity(dirVector, originVector);
             
             Console.WriteLine($"Similarity between:\n{CleanText(Path.GetFileName(origin))}\n{embedText}\nSimilarity Score: {similarity}\n=======\n");
@@ -66,6 +95,8 @@ public class FileMoveService
         }
 
         embeddingService.Dispose();
+        store.Dispose();
+        
         return optimalPath;
     }
     

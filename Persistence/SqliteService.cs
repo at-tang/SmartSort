@@ -17,7 +17,7 @@ public struct Dir
     public float[] vector;
 }
 
-public class SqliteService : IAsyncDisposable
+public class SqliteService
 {
     private readonly string _connectionString;
     private readonly SemaphoreSlim _writeLock = new(1, 1);
@@ -39,15 +39,22 @@ public class SqliteService : IAsyncDisposable
     public SqliteService()
     {
         if (!Path.Exists(appDataPath))
-        {
+        { // Create SmartSort application data folder if not here
             System.IO.Directory.CreateDirectory(appDataPath);
+        }
+
+        if (!File.Exists(dbPath))
+        { // Create db file if doesn't exist yet
+            File.Create(dbPath).Dispose();
         }
         
         _connectionString = $"Data Source={dbPath}";
         
-        InitializeSchema();
+        
         _connection = new SqliteConnection(_connectionString);
         _connection.Open();
+        
+        InitializeSchema();
     }
 
     private void InitializeSchema()
@@ -71,12 +78,12 @@ public class SqliteService : IAsyncDisposable
     
     // Methods :==========================================================
 
-    public async Task CreateDirectory(Dir dir)
+    public void CreateDirectory(Dir dir)
     {
         /*
          * Create a directory object in the SQL sdatabase
          */
-        await using var cmd = _connection.CreateCommand();
+        using var cmd = _connection.CreateCommand();
         
         // Convert float[] to BLOB
         byte[] newVector = MemoryMarshal.AsBytes(dir.vector.AsSpan()).ToArray();
@@ -87,23 +94,23 @@ public class SqliteService : IAsyncDisposable
         cmd.Parameters.AddWithValue("$path", dir.path);
         cmd.Parameters.AddWithValue("$description", dir.description);
         cmd.Parameters.AddWithValue("$vector", newVector);
-        await cmd.ExecuteNonQueryAsync();
+        cmd.ExecuteNonQuery();
 
     }
 
-    public async Task<List<Dir>> FindDirectory(string path)
+    public List<Dir> FindDirectory(string path)
     /*
      * Find all relevant directories based on a given path string
      */
     {
-        await using var cmd = _connection.CreateCommand();
+        using var cmd = _connection.CreateCommand();
         
         cmd.CommandText = "SELECT id, path, description, vector FROM Directories WHERE path=@path";
         cmd.Parameters.AddWithValue("@path", path);
         var result = new List<Dir>();
-        await using var reader = await cmd.ExecuteReaderAsync();
+        using var reader = cmd.ExecuteReader();
 
-        while (await reader.ReadAsync())
+        while (reader.Read())
         {
             var blob = (byte[])(reader[3]); // For vector
             
@@ -118,9 +125,9 @@ public class SqliteService : IAsyncDisposable
     }
 
     
-    public async ValueTask DisposeAsync()
+    public void Dispose()
     {
-        await _connection.DisposeAsync();
+        _connection.Dispose();
         _writeLock.Dispose();
     }
     
