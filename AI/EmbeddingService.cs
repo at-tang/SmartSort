@@ -16,7 +16,7 @@ public class EmbeddingService
 
     public EmbeddingService()
     {
-        string modelPath = Path.Combine(AppContext.BaseDirectory,"AI", "Models", "model_qint8_arm64.onnx");
+        string modelPath = Path.Combine(AppContext.BaseDirectory,"AI", "EmbeddingModel", "model_qint8_arm64.onnx");
         Console.WriteLine(modelPath);
 
         if (!File.Exists(modelPath))
@@ -36,7 +36,7 @@ public class EmbeddingService
         options.AddSessionConfigEntry("session.intra_op.allow_spinning", "0");
         
         using var vocabStream = File.OpenRead(
-            Path.Combine(AppContext.BaseDirectory, "AI", "Models", "vocab.txt"));
+            Path.Combine(AppContext.BaseDirectory, "AI", "EmbeddingModel", "vocab.txt"));
         _tokenizer = BertTokenizer.Create(vocabStream, new BertOptions { LowerCaseBeforeTokenization = true });
         
         _inferenceSession = new InferenceSession(modelPath, options);

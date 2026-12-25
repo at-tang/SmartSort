@@ -109,9 +109,6 @@
 /Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/runtimes/win-x64/native/onnxruntime_providers_azure.lib
 /Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/runtimes/win-x64/native/onnxruntime_providers_shared.dll
 /Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/runtimes/win-x64/native/onnxruntime_providers_shared.lib
-/Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/AI/Models/.DS_Store
-/Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/AI/Models/tokenizer.json
-/Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/AI/Models/vocab.txt
 /Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/Microsoft.Data.Sqlite.dll
 /Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/SQLitePCLRaw.batteries_v2.dll
 /Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/SQLitePCLRaw.core.dll
@@ -146,4 +143,7 @@
 /Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/runtimes/win-arm64/native/e_sqlite3.dll
 /Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/runtimes/win-x64/native/e_sqlite3.dll
 /Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/runtimes/win-x86/native/e_sqlite3.dll
-/Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/AI/Models/model_qint8_arm64.onnx
+/Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/AI/EmbeddingModel/.DS_Store
+/Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/AI/EmbeddingModel/model_qint8_arm64.onnx
+/Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/AI/EmbeddingModel/tokenizer.json
+/Users/aidantang/DeveloperProjects/SmartSort/bin/Debug/net11.0/AI/EmbeddingModel/vocab.txt
