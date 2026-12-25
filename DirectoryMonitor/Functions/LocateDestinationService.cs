@@ -40,11 +40,19 @@ public class LocateDestinationService
         var originVector = embeddingService.Embed(CleanText(Path.GetFileName(origin)));
         
         // Get all relevant directories :=======================================
-        
-        string[] dirs = Directory.GetDirectories(DataStorageService.Load().Destination);
-        Console.WriteLine(string.Join(",", dirs));
+
+        int depth = DataStorageService.Load().Depth;
+        List<string> dirs = FindAllCandidateDirectories(DataStorageService.Load().Destination, depth);
+        Console.WriteLine("Dirs Found :==========================================");
+        foreach (string dir in dirs)
+        {
+            Console.Write(dir);
+        }
+        Console.WriteLine("========================================");
+     
         
         // Determine similarities :=======================================
+        Dictionary<string, float[]> similarityScores =  new Dictionary<string, float[]>();
         
         foreach (string dir in dirs)
         {
@@ -67,21 +75,25 @@ public class LocateDestinationService
             
             float similarity = EmbeddingService.CosineSimilarity(dirVector, originVector);
             
-            Console.WriteLine($"Similarity between:\n{CleanText(Path.GetFileName(origin))}\n{embedText}\nSimilarity Score: {similarity}\n=======\n");
-
             if (similarity > highestScore && similarity > BASE_LIMIT)
             {
                 highestScore = similarity;
                 optimalPath = dir;
             }
+            
+            similarityScores.Add(dir,  dirVector);
 
         }
+        
+        // Clean-up and Return :======================
+        Console.WriteLine($"Similarity scores for {origin}:" + similarityScores);
 
         embeddingService.Dispose();
         store.Dispose();
         
         return optimalPath;
     }
+    
 
     public Dir CreateNewDirectoryEmbedding(string path, EmbeddingService es, SqliteService sql)
     {
@@ -116,7 +128,34 @@ public class LocateDestinationService
         return newDir;
     }
     
-    // Helpers :===================================================================
+    // Helpers :===================================================================\
+    
+    private static List<string> FindAllCandidateDirectories(string path, int targetDepth, int currentDepth = 0)
+    {
+        /*
+         * Using a given absolute path, find all directories at a specific depth level
+         */
+        List<string> result = new List<string>();
+        if (targetDepth == 0)
+        {
+            result.Add(path);
+        }
+        else if (targetDepth == currentDepth)
+        {
+            result.Add(path);
+            
+        }
+        else if (targetDepth > currentDepth)
+        {
+            List<string> allDirs = Directory.GetDirectories(path).ToList();
+            foreach (string dir in allDirs)
+            {
+                result.AddRange(FindAllCandidateDirectories(dir, targetDepth, currentDepth + 1));
+            }
+        }
+        return result;
+    }
+    
     
     public static string CleanText(string text)
     {

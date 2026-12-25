@@ -16,7 +16,7 @@ public class EmbeddingService
 
     public EmbeddingService()
     {
-        string modelPath = Path.Combine(AppContext.BaseDirectory,"AI", "Models", "model.onnx");
+        string modelPath = Path.Combine(AppContext.BaseDirectory,"AI", "Models", "model_qint8_arm64.onnx");
         Console.WriteLine(modelPath);
 
         if (!File.Exists(modelPath))

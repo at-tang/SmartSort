@@ -27,6 +27,7 @@ public class DirectoryMonitor
 
     public void Start()
     {
+        
         List<string> directories = _dataStorageService.CurrentData.WatchedDirectories;
         // Set up all directories to watch
         foreach (var dir in directories)
